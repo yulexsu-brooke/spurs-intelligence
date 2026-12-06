@@ -5,3 +5,5 @@ streamlit>=1.32
 scikit-learn>=1.4
 pytest>=8
 requests>=2.31
+
+scipy>=1.12

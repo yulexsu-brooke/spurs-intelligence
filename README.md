@@ -1,24 +1,21 @@
-# Spurs Intelligence
-Unofficial mathematical football analytics research prototype. No affiliation with Tottenham Hotspur FC. The default dataset is synthetic and uses fictional players. It cannot support real recruitment conclusions.
+# Spurs Intelligence v4.0
+Independent football analytics prototype, not affiliated with Tottenham Hotspur FC.
 
-## Run
-Python 3.10+:
+## Run (Windows PowerShell)
+```powershell
+py -m pip install -r requirements.txt
+py -m streamlit run app.py
 ```
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-python -m pytest -q
-```
-## Data contract
-Upload a CSV with `player,match,progression,retention,defending,creation`. One row per player-match. Use consistent definitions and comparable minutes (e.g. per-90 successful progressive actions, under-pressure pass completion percentage, defensive actions per 90, chances created per 90). The current model averages match rows equally; restrict to comparable playing time or implement minutes weighting. All features are higher-is-better. Percentiles depend on the comparison cohort. No missing-value imputation.
+Live season data is retrieved on demand from https://fantasy.premierleague.com/api/bootstrap-static/ and player history from element-summary. Internet access required; no bundled real dataset. Cache lasts 30 minutes. API is public-facing but undocumented; availability and fields can change. Check provider terms before redistribution or public deployment. Fantasy assists are not necessarily official assists. No actual transfer fees, pressure events or pass coordinates are inferred. Markov and graph examples are synthetic. Rankings use cohort-relative percentiles; PCA and distances use standardized season rates. No predictive validation. Tonali is selected only if present in the feed. Tests use synthetic inputs.
 
-## Mathematics
-- Empirical percentile ranks and weighted linear utility; weights are subjective and not calibrated predictions.
-- Cosine similarity on percentile vectors (positive values can compress distances).
-- PCA on standardized raw aggregates; report explained variance and loadings.
-- IID bootstrap of match-level means; not a causal or predictive interval.
-- Exhaustive pair optimization using maximum per-feature coverage; no actual tactical synergy implied.
-- Spectral centrality of symmetrized passing adjacency, valid as a simple undirected proxy; disconnected or tied leading eigenspaces can be ambiguous.
-- Markov expected threat: solve (I-P)V=r for a transient substochastic transition matrix. Reward is immediate scoring probability; omitted mass terminates possession. The example is illustrative, not fitted.
+## V3 tactical modules
+- First Team photo gallery: 36 user-supplied portraits, matched using filename strings, never used as evidence of squad membership. For private local use; confirm image rights before public distribution. Images excluded from git by default.
+- Optimal XI: confirm exact eligible roles manually. FPL broad positions are insufficient for detailed roles. The Hungarian algorithm maximizes sum of weighted league-cohort midrank percentiles per role, with each player used once. Missing metrics are not imputed. No automatic claims about injuries, pressing or precise position performance. Formation ranking is exploratory and not a causal prediction.
+- Historical formations: on demand, retrieves StatsBomb open data Premier League 2015/16 (competition 2, season 27). Match sample may be incomplete; exact starting roles from Starting XI events. Source: https://github.com/statsbomb/open-data ; review terms and attribution requirements before redistribution. Current season FPL data is separate. Network access required, historical requests may fail. No live data bundled.
+- Run with `py -m pip install -r requirements.txt` then `py -m streamlit run app.py` from this folder. 
 
-## Next: real data
-Inspect https://github.com/statsbomb/open-data for available matches and data-use terms before downloading. Do not assume Tonali or recent Spurs matches are covered. Build a documented event-to-player-match ETL, include minutes, event coordinates, pressure labels, source match IDs and competition. Train xT on actual events and validate on held-out matches. Do not commit raw data unless redistribution is permitted. Never invent real player data or claim an official relationship.
+## v3.1
+Fixed history-tab variable collision. Current roster excludes explicit user correction (Cristian Romero) and separates unavailable registrations and portrait archive matches at other clubs. FPL status is not proof of departure.
+
+## v4.0 — visual refresh
+New navy/lilywhite editorial masthead, supplied portrait feature, season overview with exposure and positional distribution, responsive first-team cards grouped by position, consistent Plotly chart styling and an updated tactical pitch. The source and interpretation of statistics, manual eligibility constraints, historical sample and archive exclusions are unchanged. Hero photos are archival, not a claim of membership. Images remain excluded from git. Use the same Windows commands above.
