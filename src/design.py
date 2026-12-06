@@ -71,7 +71,8 @@ h1,h2,h3 {letter-spacing:-.035em;color:var(--ink)}
 @lru_cache(maxsize=64)
 def data_uri(path):
     p=Path(path)
-    return 'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode('ascii')
+    mime = {'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'}[p.suffix.lower()]
+    return 'data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode('ascii')
 
 def esc(s): return html.escape(str(s),quote=True)
 
@@ -94,7 +95,7 @@ def configure():
 def hero():
     # Portrait choices are based on supplied filenames, not face recognition or roster status.
     images=''.join(f'<img src="{data_uri(PHOTOS[s])}" alt="Supplied portrait archive">' for s in ['lucasbergvall','sandrotonali'] if s in PHOTOS)
-    st.markdown(f'''<div class="sp-hero"><div class="sp-hero-copy"><div class="sp-kicker">Independent football research · 01</div><div class="sp-hero-title">SPURS<br>INTELLIGENCE<span style="color:#e53246">.</span></div><div class="sp-hero-sub">Football, mathematics and strategy. Explore the squad, interrogate performance and build data-driven tactical scenarios.</div><span class="sp-tag">Analytics platform / V4.0</span></div><div class="sp-hero-art"><div class="sp-hero-mark">COYS</div>{images}</div></div>''',unsafe_allow_html=True)
+    st.markdown(f'''<div class="sp-hero"><div class="sp-hero-copy"><div class="sp-kicker">Independent football research · 01</div><div class="sp-hero-title">SPURS<br>INTELLIGENCE<span style="color:#e53246">.</span></div><div class="sp-hero-sub">Football, mathematics and strategy. Explore the squad, interrogate performance and build data-driven tactical scenarios.</div><span class="sp-tag">Analytics platform / V4.1</span></div><div class="sp-hero-art"><div class="sp-hero-mark">COYS</div>{images}</div></div>''',unsafe_allow_html=True)
     st.caption('Unofficial fan research project · Hero imagery from supplied portrait archive; not evidence of current registration.')
 
 def section(kicker,title):
@@ -102,7 +103,7 @@ def section(kicker,title):
 
 def player_card(p):
     name=p.get('Player','Unknown'); role=p.get('Position','Archive'); club=p.get('Club','Portrait archive')
-    img=photo(name,p.get('web_name',''))
+    img=photo(name,p.get('web_name',''),club)
     if img: portrait=f'<img src="{data_uri(img)}" alt="{esc(name)} portrait">'
     else: portrait=f'<span class="sp-initials">{esc("".join(w[:1] for w in str(name).split()[:2]).upper())}</span>'
     return f'''<article class="sp-player"><div class="sp-portrait"><span class="sp-role">{esc(role)}</span>{portrait}</div><div class="sp-player-body"><div class="sp-player-name">{esc(name)}</div><div class="sp-player-club">{esc(club)}</div><div class="sp-stat-row"><div><span>Minutes</span><b>{fmt(p.get('minutes'))}</b></div><div><span>Goals</span><b>{fmt(p.get('goals_scored'))}</b></div><div><span>Assists*</span><b>{fmt(p.get('assists'))}</b></div></div></div></article>'''

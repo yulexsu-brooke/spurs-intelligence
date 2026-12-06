@@ -1,7 +1,7 @@
 """Keep roster corrections separate from observed match statistics."""
 import pandas as pd
 from .tactics import key
-from .gallery import photo
+from .gallery import portrait_key
 
 # User-supplied correction; not independently verified transfer reporting.
 EXCLUDED={'cristianromero','romero','cutiromero'}
@@ -13,7 +13,7 @@ def split_roster(df):
     manual=names.isin(EXCLUDED)|((short=='romero')&spurs)
     # FPL 'u' denotes unavailable; keep it separate without claiming departure.
     unavailable=df.get('status',pd.Series('',index=df.index)).eq('u')
-    archived=df.apply(lambda p: photo(p.Player,p.get('web_name','')) is not None,axis=1)
+    archived=df.apply(lambda p: portrait_key(p.Player,p.get('web_name',''),p.Club) is not None,axis=1)
     current=df[spurs & ~manual & ~unavailable].copy()
     former=df[manual | (spurs & unavailable) | (~spurs & archived)].copy()
     former['Roster note']='Supplied portrait; not listed at Spurs in FPL'

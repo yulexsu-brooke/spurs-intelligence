@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 from .tactics import *
 from .gallery import photo,PHOTOS
 import base64,html
-from .design import section, cards, NAVY
+from .design import section, cards, NAVY, data_uri
 def gallery(df, former=None):
     section('02 / Squad','First team')
     st.caption('Current squad: FPL feed with explicit roster corrections. Supplied portraits may belong to a different season.')
@@ -22,6 +22,12 @@ def gallery(df, former=None):
     d=df[df.Player.str.contains(q,case=False,regex=False)]
     if pos!='All': d=d[d.Position==pos]
     st.caption(f'{len(d)} player records · season data · *FPL assists')
+    with st.expander('Portrait library / photo coverage'):
+        st.caption(f'{len(PHOTOS)} local portrait files detected. Public GitHub downloads exclude these files by design. Copy authorized images into assets/players and restart the app.')
+        coverage = d.apply(lambda p: photo(p.Player,p.get('web_name',''),p.Club),axis=1) if not d.empty else pd.Series(dtype=object)
+        st.write(f'{int(coverage.notna().sum())} / {len(d)} displayed players matched')
+        st.dataframe(pd.DataFrame({'Player':d.Player,'FPL display name':d.get('web_name',''),'Portrait':coverage.map(lambda p: p.name if p else 'Not matched')}),hide_index=True)
+
     order=['Goalkeeper','Defender','Midfielder','Forward']
     for group in order+[x for x in d.Position.dropna().unique() if x not in order]:
         subset=d[d.Position==group].sort_values('minutes',ascending=False)
@@ -63,9 +69,9 @@ def tactical(squad,league):
     offset=0
     for level,count in enumerate(ROWS[f]):
         for j in range(count):
-            row=r.iloc[offset+j];p=byid.loc[row.id]; x=(j+1)*100/(count+1);y=10+80*level/(len(ROWS[f])-1);img=photo(p.Player,p.get('web_name',''))
+            row=r.iloc[offset+j];p=byid.loc[row.id]; x=(j+1)*100/(count+1);y=10+80*level/(len(ROWS[f])-1);img=photo(p.Player,p.get('web_name',''),p.Club)
             if img:
-                data=base64.b64encode(img.read_bytes()).decode();fig.add_layout_image(dict(source='data:image/webp;base64,'+data,x=x,y=y+5,xref='x',yref='y',sizex=13,sizey=14,xanchor='center',yanchor='bottom',layer='above'))
+                fig.add_layout_image(dict(source=data_uri(img),x=x,y=y+5,xref='x',yref='y',sizex=13,sizey=14,xanchor='center',yanchor='bottom',layer='above'))
             fig.add_trace(go.Scatter(x=[x],y=[y],mode='markers+text',marker=dict(size=12,color='white',line=dict(color='#e53246',width=2)),text=[f'{html.escape(p.Player)}<br>{row.role} · {row.score:.1f}'],textposition='bottom center',textfont=dict(color='white',size=11,family='Arial'),showlegend=False,hoverinfo='text'))
         offset+=count
     fig.update_layout(height=720,plot_bgcolor=NAVY,paper_bgcolor=NAVY,margin=dict(l=20,r=20,t=20,b=20),xaxis=dict(range=[-4,104],visible=False),yaxis=dict(range=[-5,110],visible=False));st.plotly_chart(fig,use_container_width=True,theme=None)

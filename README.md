@@ -19,3 +19,6 @@ Fixed history-tab variable collision. Current roster excludes explicit user corr
 
 ## v4.0 — visual refresh
 New navy/lilywhite editorial masthead, supplied portrait feature, season overview with exposure and positional distribution, responsive first-team cards grouped by position, consistent Plotly chart styling and an updated tactical pitch. The source and interpretation of statistics, manual eligibility constraints, historical sample and archive exclusions are unchanged. Hero photos are archival, not a claim of membership. Images remain excluded from git. Use the same Windows commands above.
+
+## v4.1 — portrait matching
+The private ZIP contains 36 supplied images in `assets/players/`. Public GitHub clones omit them; copy your authorized local images into that directory. Restart Streamlit after copying. The First Team page includes a portrait coverage diagnostic showing the feed name and matched filename. Explicit name aliases (including Solanke-Mitchell), normalization, and duplicate filename handling improve matching without claiming a transfer or using face recognition. Unmatched records keep initials. The live feed may use additional names; check the diagnostic and add specific aliases if needed.
